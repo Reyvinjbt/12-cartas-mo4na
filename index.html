@@ -41,7 +41,7 @@ button:hover{background:#ffffff1c;transform:translateY(-1px)}
 .letter p{font-size:18px;line-height:1.8;white-space:pre-line}
 .signature{margin-top:26px;font-style:italic;font-size:20px;color:#754858}
 .close{display:block;margin:24px auto 0;background:#563747;color:white;border:0;position:relative;z-index:1}
-.music-note{font:12px Arial,sans-serif;color:#e8cdd2;align-self:center}
+.music-note{font:12px Arial,sans-serif;color:#e8cdd2;align-self:center}.music-player{width:min(560px,100%);margin:0 auto 28px;padding:14px;border:1px solid #d7b77966;border-radius:16px;background:#ffffff0c;text-align:center}.music-player h2{font:15px Arial,sans-serif;font-weight:600;color:#fff4eb;margin:0 0 6px}.music-player p{font:12px/1.5 Arial,sans-serif;color:#e8cdd2;margin:0 0 12px}.video-wrap{position:relative;width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#160f14}.video-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 @media(max-width:600px){main{padding:15px 13px 40px}.hero{padding-top:28px}.grid{grid-template-columns:repeat(2,1fr);gap:10px}.envelope{min-height:150px}.subtitle{font-size:15px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -58,10 +58,14 @@ button:hover{background:#ffffff1c;transform:translateY(-1px)}
    <div class="progress"><div class="bar" id="bar"></div></div>
   </div>
  </header>
- <div class="controls">
-  <button id="musicBtn" type="button">♫ Activar música</button>
-  <span class="music-note" id="musicHint">La música empieza cuando tú quieras.</span>
- </div>
+ <section class="music-player" aria-label="Canción para acompañar las cartas">
+  <h2>♫ Nuestra canción para acompañar tus cartas</h2>
+  <p>“Aquel Nap ZzZz” · Rauw Alejandro</p>
+  <div class="video-wrap">
+   <iframe src="https://www.youtube-nocookie.com/embed/St6d4QK8GIU?rel=0" title="Rauw Alejandro - Aquel Nap ZzZz (Audio Official)" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+  </div>
+  <p style="margin:10px 0 0">Toca reproducir para escucharla mientras lees. ❤️</p>
+ </section>
  <section class="grid" id="letters" aria-label="Doce cartas"></section>
  <p class="foot">Una nueva carta se desbloquea cada día, desde el 25 de diciembre de 2026.<br>Hecho con cariño, especialmente para ti.</p>
 </main>
@@ -127,30 +131,6 @@ modal.addEventListener("click",e=>{if(e.target===modal)closeLetter()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeLetter()});
 render();
 
-// Original gentle musical motif synthesized in-browser; starts only after a tap.
-let audioCtx=null, musicTimer=null, musicOn=false, noteStep=0;
-const melody=[523.25,659.25,783.99,659.25,587.33,659.25,523.25,392.00];
-function playNote(freq,when,duration){
- const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
- osc.type="sine";osc.frequency.value=freq;gain.gain.setValueAtTime(.0001,when);
- gain.gain.exponentialRampToValueAtTime(.045,when+.06);gain.gain.exponentialRampToValueAtTime(.0001,when+duration);
- osc.connect(gain);gain.connect(audioCtx.destination);osc.start(when);osc.stop(when+duration+.03);
-}
-function musicLoop(){
- if(!musicOn)return;
- const now=audioCtx.currentTime;
- playNote(melody[noteStep%melody.length],now,.55);
- if(noteStep%4===0)playNote(melody[(noteStep+2)%melody.length]/2,now,.9);
- noteStep++;musicTimer=setTimeout(musicLoop,620);
-}
-document.getElementById("musicBtn").addEventListener("click",async()=>{
- const btn=document.getElementById("musicBtn"),hint=document.getElementById("musicHint");
- if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();
- if(audioCtx.state==="suspended")await audioCtx.resume();
- musicOn=!musicOn;
- if(musicOn){musicLoop();btn.textContent="♫ Pausar música";hint.textContent="Melodía original, hecha para este detalle."}
- else{clearTimeout(musicTimer);btn.textContent="♫ Activar música";hint.textContent="La música está en pausa."}
-});
 </script>
 </body>
 </html>
